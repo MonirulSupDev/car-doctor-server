@@ -9,7 +9,11 @@ const PORT = process.env.PORT || 5000;
 
 // middleware
 app.use(cors({
-    origin: ['http://localhost:5173'],
+    origin: [
+        // 'http://localhost:5173',
+        'https://car-doctor-8226e.web.app',
+        'https://car-doctor-8226e.firebaseapp.com'
+    ],
     credentials: true,
 }));
 app.use(express.json());
