@@ -10,9 +10,9 @@ const PORT = process.env.PORT || 5000;
 // middleware
 app.use(cors({
     origin: [
-        // 'http://localhost:5173',
-        'https://car-doctor-8226e.web.app',
-        'https://car-doctor-8226e.firebaseapp.com'
+        'http://localhost:5173',
+        // 'https://car-doctor-8226e.web.app',
+        // 'https://car-doctor-8226e.firebaseapp.com'
     ],
     credentials: true,
 }));
@@ -74,7 +74,20 @@ app.post('/logout', async (req, res) => {
 // Get all services
 app.get('/services', logger, async (req, res) => {
     try {
-        const services = await serviceCollection.find().toArray();
+        const filter = req.query;
+        console.log(filter);
+        const query = {
+            // price: { $lt: "200" },
+            title: { $regex: filter.search, $options: "i" }
+        };
+        const options = {
+            sort: {
+                price: filter.sort === 'asc' ? 1 : -1,
+            },
+            collation: { locale: 'en_US', numericOrdering: true },
+        };
+        const cursor = serviceCollection.find(query, options);
+        const services = await cursor.toArray();
         res.send(services);
     } catch (err) {
         console.error(err);
